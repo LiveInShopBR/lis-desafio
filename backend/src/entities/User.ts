@@ -1,5 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
 
+export type UserRole = "admin" | "user";
+
 @Entity()
 export class User {
   @PrimaryGeneratedColumn()
@@ -10,4 +12,10 @@ export class User {
 
   @Column()
   email!: string;
+
+  @Column()
+  password!: string;
+
+  @Column({ default: "user" })
+  role!: UserRole;
 }
