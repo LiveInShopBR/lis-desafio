@@ -1,24 +1,25 @@
 import "reflect-metadata";
-import express = require("express");
-import cors = require("cors");
+import express from "express";
+import cors from "cors";
 import { DataSource } from "typeorm";
 import dotenv from "dotenv";
 
+import userRoutes from "./routes/user";
+
 dotenv.config();
+
 const app = express();
-app.use(cors());
 
 app.use(cors({
-  origin: "http://localhost:4200", // endereço do frontend Angular
+  origin: "http://localhost:4200",
   methods: ["GET", "POST", "PUT", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"]
+  allowedHeaders: ["Content-Type", "Authorization", "x-user-id"],
 }));
-
 
 app.use(express.json());
 
 export const AppDataSource = new DataSource({
-  type: process.env.DB_TYPE! as any, // postgres, mysql, sqlite
+  type: process.env.DB_TYPE! as any,
   host: process.env.DB_HOST!,
   port: Number(process.env.DB_PORT!),
   username: process.env.DB_USERNAME!,
@@ -29,7 +30,16 @@ export const AppDataSource = new DataSource({
   entities: [__dirname + "/entities/*.ts"],
 });
 
-AppDataSource.initialize().then(() => {
-  console.log("Banco conectado!");
-  app.listen(3000, () => console.log("Servidor rodando na porta 3000"));
-});
+AppDataSource.initialize()
+  .then(() => {
+    console.log("DB Connected!");
+
+    app.use("/users", userRoutes);
+
+    app.listen(3000, () =>
+      console.log("Server running, port 3000")
+    );
+  })
+  .catch((err) => {
+    console.error("Error on DB connection", err);
+  });
